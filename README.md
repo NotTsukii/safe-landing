@@ -12,8 +12,9 @@ let path = safe_landing::place("tmp/upload-1".as_ref(), "Downloads".as_ref(), ".
 
 1. **Cleans the name.** No path, no hidden file, no Windows device (`CON`, `LPT1`), no invisible
    character that disguises an extension: `photo<U+202E>gpj.exe`, which some programs display as
-   `photoexe.jpg`, becomes `photo_gpj.exe`. No dash in front, which `rm *` would read as an option:
-   `-r` becomes `_r`. Same result on every system.
+   `photoexe.jpg`, becomes `photo_gpj.exe`. The list of invisible characters comes from Unicode, and
+   those that hold an emoji or a Persian word together stay. No dash in front, which `rm *` would read
+   as an option: `-r` becomes `_r`. Same result on every system.
 2. **Replaces nothing.** If the name is taken, even by a folder or a broken link, the file becomes
    `photo (1).jpg`.
 3. **Shows only complete files.** The file appears in one step.
@@ -41,6 +42,7 @@ Write the file somewhere on the same disk first, then call `place`. See
 - One file at a time, no folders.
 - The temporary file must be on the same disk as the destination.
 - `.env` becomes `env`: nothing that arrives is hidden.
+- The flags of England, Scotland and Wales lose their pattern: it is written with invisible characters.
 - Letters that look alike (Latin `a`, Cyrillic `а`) are not detected.
 - Some disks cannot move a file without replacing (some external drives). There it takes two steps: a
   crash in between leaves an empty file, and a program writing to that empty file at that instant
