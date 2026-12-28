@@ -12,7 +12,8 @@ let path = safe_landing::place("tmp/upload-1".as_ref(), "Downloads".as_ref(), ".
 
 1. **Cleans the name.** No path, no hidden file, no Windows device (`CON`, `LPT1`), no invisible
    character that disguises an extension: `photo<U+202E>gpj.exe`, which some programs display as
-   `photoexe.jpg`, becomes `photo_gpj.exe`. Same result on every system.
+   `photoexe.jpg`, becomes `photo_gpj.exe`. No dash in front, which `rm *` would read as an option:
+   `-r` becomes `_r`. Same result on every system.
 2. **Replaces nothing.** If the name is taken, even by a folder or a broken link, the file becomes
    `photo (1).jpg`.
 3. **Shows only complete files.** The file appears in one step.
@@ -33,6 +34,10 @@ Write the file somewhere on the same disk first, then call `place`. See
 
 ## Limits
 
+- The list of dangerous names can never be complete: another program may give a meaning to a name that
+  passes here. It is the price of names that people can still read. If nobody needs to read them, store
+  the file under a random name (a UUID) and keep the original name elsewhere.
+- The original name cannot be found again from the clean one.
 - One file at a time, no folders.
 - The temporary file must be on the same disk as the destination.
 - `.env` becomes `env`: nothing that arrives is hidden.
@@ -45,7 +50,7 @@ Write the file somewhere on the same disk first, then call `place`. See
 
 ## Tests
 
-`cargo test --release` tries every Unicode character in 8 positions, every mix of up to 5 of 15 traps,
+`cargo test` tries every Unicode character in 8 positions, every mix of up to 5 of 15 traps,
 every length around the cut, and every combination of what can already have the first three names. That
 is a lot of cases, not a proof, and nobody independent has reviewed it.
 

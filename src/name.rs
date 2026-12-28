@@ -9,7 +9,8 @@ const MAX_EXTENSION_BYTES: usize = 16;
 /// bytes long. Separators, control characters, and the invisible ones that can disguise an
 /// extension become `_`. Accents and emoji stay.
 ///
-/// Dots in front are removed too: `.env` becomes `env`.
+/// Dots in front are removed too: `.env` becomes `env`. A dash in front becomes `_`, so that no
+/// command takes the name for an option.
 pub fn clean_name(received: &str) -> String {
     // A Mac may write "é" as two characters.
     let received = ComposingNormalizerBorrowed::new_nfc().normalize(received);
@@ -24,7 +25,11 @@ pub fn clean_name(received: &str) -> String {
     if is_windows_device(&name) {
         return shorten(&format!("_{name}"));
     }
-    name
+    // "rm *" would read a file named "-r" as an option.
+    match name.strip_prefix('-') {
+        Some(rest) => format!("_{rest}"),
+        None => name,
+    }
 }
 
 /// "photo.jpg", then "photo (1).jpg", "photo (2).jpg".
@@ -109,6 +114,9 @@ mod tests {
         if name.starts_with('.') || name.ends_with('.') || name.trim() != name {
             return Some("is hidden, or ends with something that Windows drops");
         }
+        if name.starts_with('-') {
+            return Some("looks like an option of a command");
+        }
         let is_invisible = |c: char| {
             c.is_control()
                 || matches!(c as u32, 0xAD | 0x61C | 0x180E | 0x200B..=0x200F | 0x2028..=0x202E
@@ -148,6 +156,9 @@ mod tests {
             (".env", "env"),
             ("e\u{301}", "é"),
             ("...", "file"),
+            ("-r", "_r"),
+            (" --help", "_-help"),
+            ("a-b.txt", "a-b.txt"),
         ] {
             assert_eq!(clean_name(received), clean);
         }

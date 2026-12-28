@@ -23,5 +23,9 @@ xattr = "1"
 [dev-dependencies]
 tempfile = "3"
 
+# Millions of names are tried: more than a minute without this.
+[profile.test]
+opt-level = 3
+
 [lints.rust]
 unsafe_code = "forbid"
